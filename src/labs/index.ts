@@ -3,6 +3,7 @@ import { Lab1Screen } from './Lab1_StudentHome';
 import { WeatherScreen } from './Lab2_Weather';
 import { ChatApp } from './Lab3_Chat';
 import { PlannerApp } from './De3_QuanLyKeHoachCaNhan';
+import { ChatRealtimeApp } from './Lab5_ChatRealtime';
 
 export interface LabDefinition {
   id: string;
@@ -13,6 +14,13 @@ export interface LabDefinition {
 }
 
 export const LABS: LabDefinition[] = [
+  {
+    id: 'lab5_chat_realtime',
+    code: 'Lab 5',
+    title: 'Chat 1-1 Realtime với Firebase',
+    description: 'Authentication, Realtime Database, danh bạ online/offline, gửi vị trí GPS 📍',
+    component: ChatRealtimeApp,
+  },
   {
     id: 'de3_planner',
     code: 'Đề 3',
@@ -43,5 +51,4 @@ export const LABS: LabDefinition[] = [
   },
 ];
 
-export { Lab1Screen, WeatherScreen, ChatApp, PlannerApp };
-
+export { Lab1Screen, WeatherScreen, ChatApp, PlannerApp, ChatRealtimeApp };
