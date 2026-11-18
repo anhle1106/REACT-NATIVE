@@ -58,19 +58,19 @@ export const ContactsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Danh báº¡</Text>
+        <Text style={styles.headerTitle}>Danh bạ</Text>
         <TouchableOpacity
           style={styles.groupBtn}
           onPress={() => navigation.navigate('CreateGroup')}
         >
-          <Text style={styles.groupBtnText}>+ Táº¡o nhÃ³m</Text>
+          <Text style={styles.groupBtnText}>+ Tạo nhóm</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.searchWrap}>
         <TextInput
           style={styles.searchInput}
-          placeholder="TÃ¬m theo tÃªn hoáº·c email..."
+          placeholder="Tìm theo tên hoặc email..."
           placeholderTextColor="#9CA3AF"
           value={search}
           onChangeText={setSearch}
@@ -105,12 +105,12 @@ export const ContactsScreen: React.FC = () => {
                 {formatLastSeen(item.online, item.lastSeen)}
               </Text>
             </View>
-            <Text style={styles.chatLink}>Nháº¯n tin</Text>
+            <Text style={styles.chatLink}>Nhắn tin</Text>
           </TouchableOpacity>
         )}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
-            <Text style={styles.emptyText}>ChÆ°a cÃ³ ngÆ°á»i dÃ¹ng khÃ¡c trong danh báº¡.</Text>
+            <Text style={styles.emptyText}>Chưa có người dùng khác trong danh bạ.</Text>
           </View>
         }
       />

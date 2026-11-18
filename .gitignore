@@ -80,3 +80,5 @@ yarn-error.log
 *.md
 HUONG_DAN_*.md
 *.png
+!src/labs/Lab6_ChatGroup/screenshots/*.png
+src/labs/De3_QuanLyKeHoachCaNhan/

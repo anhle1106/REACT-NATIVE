@@ -47,7 +47,7 @@ export const SettingsScreen: React.FC = () => {
 
   const handleSaveName = async () => {
     if (!currentUser || !displayName.trim()) {
-      Alert.alert('Lá»—i', 'Há» tÃªn khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.');
+      Alert.alert('Lỗi', 'Họ tên không được để trống.');
       return;
     }
     try {
@@ -55,25 +55,25 @@ export const SettingsScreen: React.FC = () => {
       await updateUserProfileData(currentUser.uid, {
         displayName: displayName.trim(),
       });
-      Alert.alert('ÄÃ£ lÆ°u', 'TÃªn hiá»ƒn thá»‹ Ä‘Ã£ Ä‘Æ°á»£c cáº­p nháº­t á»Ÿ Danh báº¡, Home vÃ  Chat.');
+      Alert.alert('Đã lưu', 'Tên hiển thị đã được cập nhật ở Danh bạ, Home và Chat.');
     } catch (e: any) {
-      Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ cáº­p nháº­t tÃªn.');
+      Alert.alert('Lỗi', e?.message || 'Không thể cập nhật tên.');
     } finally {
       setSavingProfile(false);
     }
   };
 
   const handleChangeAvatar = () => {
-    Alert.alert('Äá»•i áº£nh Ä‘áº¡i diá»‡n', 'Chá»n nguá»“n áº£nh', [
+    Alert.alert('Đổi ảnh đại diện', 'Chọn nguồn ảnh', [
       {
-        text: 'Chá»¥p áº£nh',
+        text: 'Chụp ảnh',
         onPress: () => processAvatarUpload('camera'),
       },
       {
-        text: 'Chá»n tá»« thÆ° viá»‡n',
+        text: 'Chọn từ thư viện',
         onPress: () => processAvatarUpload('library'),
       },
-      { text: 'Há»§y', style: 'cancel' },
+      { text: 'Hủy', style: 'cancel' },
     ]);
   };
 
@@ -93,9 +93,9 @@ export const SettingsScreen: React.FC = () => {
         asset.type
       );
       await updateUserProfileData(currentUser.uid, { avatar: secureUrl });
-      Alert.alert('ThÃ nh cÃ´ng', 'áº¢nh Ä‘áº¡i diá»‡n má»›i Ä‘Ã£ Ä‘Æ°á»£c cáº­p nháº­t.');
+      Alert.alert('Thành công', 'Ảnh đại diện mới đã được cập nhật.');
     } catch (e: any) {
-      Alert.alert('Lá»—i táº£i áº£nh Ä‘áº¡i diá»‡n', e?.message || 'KhÃ´ng thá»ƒ táº£i áº£nh.');
+      Alert.alert('Lỗi tải ảnh đại diện', e?.message || 'Không thể tải ảnh.');
     } finally {
       setUploadingAvatar(false);
     }
@@ -103,7 +103,7 @@ export const SettingsScreen: React.FC = () => {
 
   const handleSaveCloudinary = async () => {
     if (!cloudName.trim() || !uploadPreset.trim()) {
-      Alert.alert('Thiáº¿u thÃ´ng tin', 'Vui lÃ²ng nháº­p Cloud Name vÃ  Unsigned Upload Preset.');
+      Alert.alert('Thiếu thông tin', 'Vui lòng nhập Cloud Name và Unsigned Upload Preset.');
       return;
     }
     try {
@@ -112,29 +112,29 @@ export const SettingsScreen: React.FC = () => {
         cloudName: cloudName.trim(),
         uploadPreset: uploadPreset.trim(),
       });
-      Alert.alert('ÄÃ£ lÆ°u', 'Cáº¥u hÃ¬nh Cloudinary Unsigned Preset Ä‘Ã£ Ä‘Æ°á»£c lÆ°u.');
+      Alert.alert('Đã lưu', 'Cấu hình Cloudinary Unsigned Preset đã được lưu.');
     } finally {
       setSavingCloud(false);
     }
   };
 
   const confirmLogout = () => {
-    Alert.alert('ÄÄƒng xuáº¥t', 'Báº¡n cÃ³ muá»‘n Ä‘Äƒng xuáº¥t khá»i tÃ i khoáº£n nÃ y?', [
-      { text: 'Há»§y', style: 'cancel' },
-      { text: 'ÄÄƒng xuáº¥t', style: 'destructive', onPress: () => logout() },
+    Alert.alert('Đăng xuất', 'Bạn có muốn đăng xuất khỏi tài khoản này?', [
+      { text: 'Hủy', style: 'cancel' },
+      { text: 'Đăng xuất', style: 'destructive', onPress: () => logout() },
     ]);
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>CÃ¡ nhÃ¢n & CÃ i Ä‘áº·t</Text>
+        <Text style={styles.headerTitle}>Cá nhân & Cài đặt</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Há»“ sÆ¡ cÃ¡ nhÃ¢n (Pháº§n C) */}
+        {/* Hồ sơ cá nhân (Phần C) */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Há»“ sÆ¡ cÃ¡ nhÃ¢n</Text>
+          <Text style={styles.sectionTitle}>Hồ sơ cá nhân</Text>
           <View style={styles.profileRow}>
             <TouchableOpacity onPress={handleChangeAvatar} disabled={uploadingAvatar}>
               <Avatar
@@ -147,7 +147,7 @@ export const SettingsScreen: React.FC = () => {
             </TouchableOpacity>
             <View style={styles.profileInfo}>
               <Text style={styles.profileName}>
-                {userProfile?.displayName || 'NgÆ°á»i dÃ¹ng'}
+                {userProfile?.displayName || 'Người dùng'}
               </Text>
               <Text style={styles.profileEmail}>{userProfile?.email}</Text>
               <TouchableOpacity
@@ -158,19 +158,19 @@ export const SettingsScreen: React.FC = () => {
                 {uploadingAvatar ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Text style={styles.changeAvatarText}>Äá»•i áº£nh Ä‘áº¡i diá»‡n</Text>
+                  <Text style={styles.changeAvatarText}>Đổi ảnh đại diện</Text>
                 )}
               </TouchableOpacity>
             </View>
           </View>
 
-          <Text style={styles.fieldLabel}>Há» tÃªn hiá»ƒn thá»‹</Text>
+          <Text style={styles.fieldLabel}>Họ tên hiển thị</Text>
           <View style={styles.inlineRow}>
             <TextInput
               style={styles.input}
               value={displayName}
               onChangeText={setDisplayName}
-              placeholder="Nháº­p há» tÃªn"
+              placeholder="Nhập họ tên"
               placeholderTextColor="#9CA3AF"
             />
             <TouchableOpacity
@@ -179,17 +179,17 @@ export const SettingsScreen: React.FC = () => {
               disabled={savingProfile}
             >
               <Text style={styles.primaryBtnText}>
-                {savingProfile ? '...' : 'LÆ°u'}
+                {savingProfile ? '...' : 'Lưu'}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Cáº¥u hÃ¬nh Cloudinary Unsigned Upload Preset */}
+        {/* Cấu hình Cloudinary Unsigned Upload Preset */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Cloudinary (Unsigned Upload)</Text>
           <Text style={styles.helperText}>
-            Chá»‰ dÃ¹ng Cloud Name vÃ  Unsigned Upload Preset. KhÃ´ng nháº­p API Secret.
+            Chỉ dùng Cloud Name và Unsigned Upload Preset. Không nhập API Secret.
           </Text>
 
           <Text style={styles.fieldLabel}>Cloud Name</Text>
@@ -198,7 +198,7 @@ export const SettingsScreen: React.FC = () => {
             value={cloudName}
             onChangeText={setCloudName}
             autoCapitalize="none"
-            placeholder="VÃ­ dá»¥: dxyz123abc"
+            placeholder="Ví dụ: dxyz123abc"
             placeholderTextColor="#9CA3AF"
           />
 
@@ -208,7 +208,7 @@ export const SettingsScreen: React.FC = () => {
             value={uploadPreset}
             onChangeText={setUploadPreset}
             autoCapitalize="none"
-            placeholder="VÃ­ dá»¥: chat_unsigned"
+            placeholder="Ví dụ: chat_unsigned"
             placeholderTextColor="#9CA3AF"
           />
 
@@ -218,13 +218,13 @@ export const SettingsScreen: React.FC = () => {
             disabled={savingCloud}
           >
             <Text style={styles.primaryBtnText}>
-              {savingCloud ? 'Äang lÆ°u...' : 'LÆ°u cáº¥u hÃ¬nh Cloudinary'}
+              {savingCloud ? 'Đang lưu...' : 'Lưu cấu hình Cloudinary'}
             </Text>
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={confirmLogout}>
-          <Text style={styles.logoutBtnText}>ÄÄƒng xuáº¥t</Text>
+          <Text style={styles.logoutBtnText}>Đăng xuất</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

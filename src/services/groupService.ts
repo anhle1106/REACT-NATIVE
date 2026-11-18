@@ -15,8 +15,8 @@ import {
 import { buildNotificationEntry } from './notificationService';
 
 /**
- * Táº¡o nhÃ³m chat má»›i (tá»‘i thiá»ƒu 2 thÃ nh viÃªn ngoÃ i báº£n thÃ¢n)
- * Ghi conversations/{convId}, userChats/{uid}/{convId}, system message vÃ  notifications/{uid} trong 1 multi-path update
+ * Tạo nhóm chat mới (tối thiểu 2 thành viên ngoài bản thân)
+ * Ghi conversations/{convId}, userChats/{uid}/{convId}, system message và notifications/{uid} trong 1 multi-path update
  */
 export const createGroupConversation = async (
   creator: UserProfile,
@@ -25,15 +25,15 @@ export const createGroupConversation = async (
 ): Promise<string> => {
   const trimmedName = groupName.trim();
   if (!trimmedName) {
-    throw new Error('Vui lÃ²ng nháº­p tÃªn nhÃ³m.');
+    throw new Error('Vui lòng nhập tên nhóm.');
   }
   if (selectedMembers.length < 2) {
-    throw new Error('Vui lÃ²ng chá»n tá»‘i thiá»ƒu 2 thÃ nh viÃªn ngoÃ i báº£n thÃ¢n.');
+    throw new Error('Vui lòng chọn tối thiểu 2 thành viên ngoài bản thân.');
   }
 
   const db = getDbInstance();
   const convKey = push(ref(db, 'conversations')).key;
-  if (!convKey) throw new Error('KhÃ´ng thá»ƒ táº¡o ID nhÃ³m.');
+  if (!convKey) throw new Error('Không thể tạo ID nhóm.');
 
   const now = Date.now();
   const membersMap: Record<string, boolean> = {
@@ -44,7 +44,7 @@ export const createGroupConversation = async (
   });
 
   const sysMsgKey = push(ref(db, `messages/${convKey}`)).key || `${now}`;
-  const sysText = `${creator.displayName} Ä‘Ã£ táº¡o nhÃ³m "${trimmedName}"`;
+  const sysText = `${creator.displayName} đã tạo nhóm "${trimmedName}"`;
 
   const updates: Record<string, any> = {
     [`conversations/${convKey}`]: {
@@ -78,7 +78,7 @@ export const createGroupConversation = async (
         convId: convKey,
         fromUid: creator.uid,
         fromName: creator.displayName,
-        text: `${creator.displayName} Ä‘Ã£ thÃªm báº¡n vÃ o nhÃ³m "${trimmedName}"`,
+        text: `${creator.displayName} đã thêm bạn vào nhóm "${trimmedName}"`,
         createdAt: now,
       });
       updates[notif.path] = notif.value;
@@ -90,7 +90,7 @@ export const createGroupConversation = async (
 };
 
 /**
- * Láº¯ng nghe metadata cá»§a 1 cuá»™c trÃ² chuyá»‡n (conversations/{convId})
+ * Lắng nghe metadata của 1 cuộc trò chuyện (conversations/{convId})
  */
 export const listenConversationMeta = (
   convId: string,
@@ -122,7 +122,7 @@ export const listenConversationMeta = (
 };
 
 /**
- * Láº¥y metadata cá»§a 1 cuá»™c trÃ² chuyá»‡n 1 láº§n
+ * Lấy metadata của 1 cuộc trò chuyện 1 lần
  */
 export const getConversationMeta = async (
   convId: string
@@ -142,7 +142,7 @@ export const getConversationMeta = async (
 };
 
 /**
- * Pháº§n C: Äá»•i tÃªn nhÃ³m + gá»­i tin há»‡ thá»‘ng
+ * Phần C: Đổi tên nhóm + gửi tin hệ thống
  */
 export const renameGroup = async (
   convId: string,
@@ -150,7 +150,7 @@ export const renameGroup = async (
   newName: string
 ): Promise<void> => {
   const trimmed = newName.trim();
-  if (!trimmed) throw new Error('TÃªn nhÃ³m khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.');
+  if (!trimmed) throw new Error('Tên nhóm không được để trống.');
 
   const meta = await getConversationMeta(convId);
   if (!meta) return;
@@ -158,7 +158,7 @@ export const renameGroup = async (
   const db = getDbInstance();
   const now = Date.now();
   const msgKey = push(ref(db, `messages/${convId}`)).key || `${now}`;
-  const sysText = `${actor.displayName} Ä‘Ã£ Ä‘á»•i tÃªn nhÃ³m thÃ nh "${trimmed}"`;
+  const sysText = `${actor.displayName} đã đổi tên nhóm thành "${trimmed}"`;
 
   const updates: Record<string, any> = {
     [`conversations/${convId}/name`]: trimmed,
@@ -185,7 +185,7 @@ export const renameGroup = async (
 };
 
 /**
- * Pháº§n C: ThÃªm thÃ nh viÃªn má»›i vÃ o nhÃ³m + gá»­i tin há»‡ thá»‘ng & thÃ´ng bÃ¡o
+ * Phần C: Thêm thành viên mới vào nhóm + gửi tin hệ thống & thông báo
  */
 export const addMembersToGroup = async (
   convId: string,
@@ -200,7 +200,7 @@ export const addMembersToGroup = async (
   const now = Date.now();
   const msgKey = push(ref(db, `messages/${convId}`)).key || `${now}`;
   const names = newMembers.map((m) => m.displayName).join(', ');
-  const sysText = `${actor.displayName} Ä‘Ã£ thÃªm ${names} vÃ o nhÃ³m`;
+  const sysText = `${actor.displayName} đã thêm ${names} vào nhóm`;
 
   const updates: Record<string, any> = {
     [`messages/${convId}/${msgKey}`]: {
@@ -222,7 +222,7 @@ export const addMembersToGroup = async (
       convId,
       fromUid: actor.uid,
       fromName: actor.displayName,
-      text: `${actor.displayName} Ä‘Ã£ thÃªm báº¡n vÃ o nhÃ³m "${meta.name || 'NhÃ³m chat'}"`,
+      text: `${actor.displayName} đã thêm bạn vào nhóm "${meta.name || 'Nhóm chat'}"`,
       createdAt: now,
     });
     updates[notif.path] = notif.value;
@@ -242,7 +242,7 @@ export const addMembersToGroup = async (
 };
 
 /**
- * Pháº§n C: XÃ³a thÃ nh viÃªn khá»i nhÃ³m + gá»­i tin há»‡ thá»‘ng
+ * Phần C: Xóa thành viên khỏi nhóm + gửi tin hệ thống
  */
 export const removeMemberFromGroup = async (
   convId: string,
@@ -255,7 +255,7 @@ export const removeMemberFromGroup = async (
   const db = getDbInstance();
   const now = Date.now();
   const msgKey = push(ref(db, `messages/${convId}`)).key || `${now}`;
-  const sysText = `${actor.displayName} Ä‘Ã£ xÃ³a ${target.displayName} khá»i nhÃ³m`;
+  const sysText = `${actor.displayName} đã xóa ${target.displayName} khỏi nhóm`;
 
   const updates: Record<string, any> = {
     [`conversations/${convId}/members/${target.uid}`]: null,
@@ -285,7 +285,7 @@ export const removeMemberFromGroup = async (
 };
 
 /**
- * Pháº§n C: Rá»i nhÃ³m (hiá»ƒn thá»‹ tin há»‡ thá»‘ng "A Ä‘Ã£ rá»i nhÃ³m")
+ * Phần C: Rời nhóm (hiển thị tin hệ thống "A đã rời nhóm")
  */
 export const leaveGroup = async (
   convId: string,
@@ -297,7 +297,7 @@ export const leaveGroup = async (
   const db = getDbInstance();
   const now = Date.now();
   const msgKey = push(ref(db, `messages/${convId}`)).key || `${now}`;
-  const sysText = `${member.displayName} Ä‘Ã£ rá»i nhÃ³m`;
+  const sysText = `${member.displayName} đã rời nhóm`;
 
   const updates: Record<string, any> = {
     [`messages/${convId}/${msgKey}`]: {

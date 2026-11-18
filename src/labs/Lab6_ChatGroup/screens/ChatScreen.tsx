@@ -70,7 +70,7 @@ export const ChatScreen: React.FC = () => {
   const [otherUser, setOtherUser] = useState<UserProfile | null>(initialOther || null);
   const [usersMap, setUsersMap] = useState<Record<string, UserProfile>>({});
 
-  // Tin nháº¯n: olderMessages (phÃ¢n trang cÅ© hÆ¡n) + latestMessages (realtime 20 tin má»›i) + pendingUploads (áº£nh Ä‘ang táº£i/lá»—i)
+  // Tin nhắn: olderMessages (phân trang cũ hơn) + latestMessages (realtime 20 tin mới) + pendingUploads (ảnh đang tải/lỗi)
   const [olderMessages, setOlderMessages] = useState<ChatMessage[]>([]);
   const [latestMessages, setLatestMessages] = useState<ChatMessage[]>([]);
   const [pendingUploads, setPendingUploads] = useState<ChatMessage[]>([]);
@@ -84,12 +84,12 @@ export const ChatScreen: React.FC = () => {
   const [sendingLocation, setSendingLocation] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ReplyPreview | null>(null);
 
-  // Action sheet khi nháº¥n giá»¯ tin nháº¯n
+  // Action sheet khi nhấn giữ tin nhắn
   const [selectedMsg, setSelectedMsg] = useState<ChatMessage | null>(null);
-  // Xem áº£nh toÃ n mÃ n hÃ¬nh
+  // Xem ảnh toàn màn hình
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
-  // Pháº§n C: TÃ¬m kiáº¿m tin nháº¯n trong cuá»™c trÃ² chuyá»‡n
+  // Phần C: Tìm kiếm tin nhắn trong cuộc trò chuyện
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
@@ -112,7 +112,7 @@ export const ChatScreen: React.FC = () => {
     return myUid ? [myUid] : [];
   }, [convMeta?.members, otherUser?.uid, myUid]);
 
-  // Gá»™p & khá»­ trÃ¹ng tin nháº¯n theo thá»© tá»± cÅ© -> má»›i
+  // Gộp & khử trùng tin nhắn theo thứ tự cũ -> mới
   const allMessages = useMemo(() => {
     const map = new Map<string, ChatMessage>();
     olderMessages.forEach((m) => map.set(m.id, m));
@@ -123,7 +123,7 @@ export const ChatScreen: React.FC = () => {
     return [...sorted, ...pendingUploads];
   }, [olderMessages, latestMessages, pendingUploads]);
 
-  // Káº¿t quáº£ tÃ¬m kiáº¿m (Pháº§n C)
+  // Kết quả tìm kiếm (Phần C)
   const searchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -132,7 +132,7 @@ export const ChatScreen: React.FC = () => {
     );
   }, [allMessages, searchQuery]);
 
-  // 1. ÄÄƒng kÃ½ activeConv + Ä‘Ã¡nh dáº¥u Ä‘Ã£ Ä‘á»c + táº¥t cáº£ listener realtime (há»§y toÃ n bá»™ trong cleanup)
+  // 1. Đăng ký activeConv + đánh dấu đã đọc + tất cả listener realtime (hủy toàn bộ trong cleanup)
   useEffect(() => {
     if (!myUid || !convId) return;
 
@@ -175,7 +175,7 @@ export const ChatScreen: React.FC = () => {
     };
   }, [convId, myUid]);
 
-  // Láº¯ng nghe profile Ä‘á»‘i phÆ°Æ¡ng cho chat 1-1 (Ä‘á»ƒ cáº­p nháº­t online / "Hoáº¡t Ä‘á»™ng X phÃºt trÆ°á»›c" / avatar)
+  // Lắng nghe profile đối phương cho chat 1-1 (để cập nhật online / "Hoạt động X phút trước" / avatar)
   const directOtherUid = useMemo(() => {
     if (isGroup) return '';
     if (initialOther?.uid) return initialOther.uid;
@@ -192,7 +192,7 @@ export const ChatScreen: React.FC = () => {
     };
   }, [directOtherUid, isGroup]);
 
-  // Cuá»™n xuá»‘ng cuá»‘i khi vá»«a má»Ÿ cuá»™c trÃ² chuyá»‡n
+  // Cuộn xuống cuối khi vừa mở cuộc trò chuyện
   useEffect(() => {
     if (latestMessages.length > 0 && !initialScrollDoneRef.current) {
       initialScrollDoneRef.current = true;
@@ -202,7 +202,7 @@ export const ChatScreen: React.FC = () => {
     }
   }, [latestMessages.length]);
 
-  // Táº£i thÃªm 20 tin nháº¯n cÅ© hÆ¡n khi kÃ©o lÃªn Ä‘áº§u danh sÃ¡ch (khÃ´ng bá»‹ nháº£y vá»‹ trÃ­)
+  // Tải thêm 20 tin nhắn cũ hơn khi kéo lên đầu danh sách (không bị nhảy vị trí)
   const handleLoadOlder = useCallback(async () => {
     if (loadingOlder || !hasMoreOlder || allMessages.length === 0) return;
     const oldest = allMessages[0];
@@ -222,7 +222,7 @@ export const ChatScreen: React.FC = () => {
     }
   }, [loadingOlder, hasMoreOlder, allMessages, convId]);
 
-  // Xá»­ lÃ½ gÃµ phÃ­m -> báº­t typing vÃ  tá»± táº¯t sau 3 giÃ¢y khÃ´ng gÃµ
+  // Xử lý gõ phím -> bật typing và tự tắt sau 3 giây không gõ
   const handleInputChange = (val: string) => {
     setInputText(val);
     if (!myUid) return;
@@ -254,7 +254,7 @@ export const ChatScreen: React.FC = () => {
     }
   };
 
-  // Gá»­i tin nháº¯n vÄƒn báº£n
+  // Gửi tin nhắn văn bản
   const handleSendText = async () => {
     if (!userProfile || !inputText.trim()) return;
     const textToSend = inputText.trim();
@@ -277,11 +277,11 @@ export const ChatScreen: React.FC = () => {
       });
       setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
     } catch (e: any) {
-      Alert.alert('Gá»­i tháº¥t báº¡i', e?.message || 'KhÃ´ng thá»ƒ gá»­i tin nháº¯n.');
+      Alert.alert('Gửi thất bại', e?.message || 'Không thể gửi tin nhắn.');
     }
   };
 
-  // Gá»­i tin nháº¯n vá»‹ trÃ­ GPS
+  // Gửi tin nhắn vị trí GPS
   const handleSendLocation = async () => {
     if (!userProfile || sendingLocation) return;
     try {
@@ -299,13 +299,13 @@ export const ChatScreen: React.FC = () => {
       });
       setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
     } catch (e: any) {
-      Alert.alert('Lá»—i vá»‹ trÃ­', e?.message || 'KhÃ´ng thá»ƒ gá»­i vá»‹ trÃ­.');
+      Alert.alert('Lỗi vị trí', e?.message || 'Không thể gửi vị trí.');
     } finally {
       setSendingLocation(false);
     }
   };
 
-  // Upload & gá»­i áº£nh (cÃ³ bong bÃ³ng loading vÃ  nÃºt Thá»­ láº¡i náº¿u lá»—i)
+  // Upload & gửi ảnh (có bong bóng loading và nút Thử lại nếu lỗi)
   const uploadAndSendImage = async (
     tempId: string,
     uri: string,
@@ -353,14 +353,14 @@ export const ChatScreen: React.FC = () => {
           m.id === tempId ? { ...m, uploadStatus: 'failed' } : m
         )
       );
-      Alert.alert('Lá»—i táº£i áº£nh', e?.message || 'KhÃ´ng thá»ƒ táº£i áº£nh lÃªn Cloudinary.');
+      Alert.alert('Lỗi tải ảnh', e?.message || 'Không thể tải ảnh lên Cloudinary.');
     }
   };
 
   const handleOpenImagePicker = () => {
-    Alert.alert('Gá»­i hÃ¬nh áº£nh', 'Chá»n nguá»“n áº£nh', [
+    Alert.alert('Gửi hình ảnh', 'Chọn nguồn ảnh', [
       {
-        text: 'Chá»¥p áº£nh',
+        text: 'Chụp ảnh',
         onPress: async () => {
           const asset = await pickImageFromCamera();
           if (asset?.uri) {
@@ -374,7 +374,7 @@ export const ChatScreen: React.FC = () => {
         },
       },
       {
-        text: 'Chá»n tá»« thÆ° viá»‡n',
+        text: 'Chọn từ thư viện',
         onPress: async () => {
           const asset = await pickImageFromLibrary();
           if (asset?.uri) {
@@ -387,11 +387,11 @@ export const ChatScreen: React.FC = () => {
           }
         },
       },
-      { text: 'Há»§y', style: 'cancel' },
+      { text: 'Hủy', style: 'cancel' },
     ]);
   };
 
-  // Tháº£ cáº£m xÃºc
+  // Thả cảm xúc
   const handleReaction = async (msg: ChatMessage, emoji: string) => {
     if (!userProfile || msg.recalled || msg.uploadStatus) return;
     setSelectedMsg(null);
@@ -406,21 +406,21 @@ export const ChatScreen: React.FC = () => {
         msg.senderId
       );
     } catch (e: any) {
-      Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ tháº£ cáº£m xÃºc.');
+      Alert.alert('Lỗi', e?.message || 'Không thể thả cảm xúc.');
     }
   };
 
-  // Thu há»“i tin nháº¯n
+  // Thu hồi tin nhắn
   const handleRecall = async (msg: ChatMessage) => {
     setSelectedMsg(null);
     try {
       await recallMessage(convId, msg.id, memberUids);
     } catch (e: any) {
-      Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ thu há»“i tin nháº¯n.');
+      Alert.alert('Lỗi', e?.message || 'Không thể thu hồi tin nhắn.');
     }
   };
 
-  // Sao chÃ©p tin nháº¯n
+  // Sao chép tin nhắn
   const handleCopy = (msg: ChatMessage) => {
     setSelectedMsg(null);
     const text = msg.text || msg.imageUrl || '';
@@ -429,18 +429,18 @@ export const ChatScreen: React.FC = () => {
     }
   };
 
-  // Tráº£ lá»i tin nháº¯n (Pháº§n C)
+  // Trả lời tin nhắn (Phần C)
   const handleStartReply = (msg: ChatMessage) => {
     setSelectedMsg(null);
     const senderName =
       msg.senderId === myUid
-        ? 'Báº¡n'
-        : usersMap[msg.senderId]?.displayName || 'NgÆ°á»i dÃ¹ng';
+        ? 'Bạn'
+        : usersMap[msg.senderId]?.displayName || 'Người dùng';
     const preview =
       msg.type === 'image'
-        ? 'ðŸ“· HÃ¬nh áº£nh'
+        ? '📷 Hình ảnh'
         : msg.type === 'location'
-          ? 'ðŸ“ Vá»‹ trÃ­'
+          ? '📍 Vị trí'
           : msg.text || '';
     setReplyingTo({
       msgId: msg.id,
@@ -451,11 +451,11 @@ export const ChatScreen: React.FC = () => {
     });
   };
 
-  // Cuá»™n tá»›i tin gá»‘c khi nháº¥n vÃ o trÃ­ch dáº«n hoáº·c káº¿t quáº£ tÃ¬m kiáº¿m
+  // Cuộn tới tin gốc khi nhấn vào trích dẫn hoặc kết quả tìm kiếm
   const scrollToMessageById = (msgId: string) => {
     const idx = allMessages.findIndex((m) => m.id === msgId);
     if (idx === -1) {
-      Alert.alert('ThÃ´ng bÃ¡o', 'Tin nháº¯n gá»‘c náº±m á»Ÿ trang cÅ© hÆ¡n, hÃ£y kÃ©o lÃªn trÃªn Ä‘á»ƒ táº£i thÃªm.');
+      Alert.alert('Thông báo', 'Tin nhắn gốc nằm ở trang cũ hơn, hãy kéo lên trên để tải thêm.');
       return;
     }
     flatListRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.4 });
@@ -463,7 +463,7 @@ export const ChatScreen: React.FC = () => {
     setTimeout(() => setHighlightedMsgId(null), 1600);
   };
 
-  // TÃ¬m tin nháº¯n cuá»‘i cÃ¹ng cá»§a mÃ¬nh (Ä‘á»ƒ hiá»‡n "ÄÃ£ gá»­i" / "ÄÃ£ xem HH:mm")
+  // Tìm tin nhắn cuối cùng của mình (để hiện "Đã gửi" / "Đã xem HH:mm")
   const myLastMessageId = useMemo(() => {
     for (let i = allMessages.length - 1; i >= 0; i--) {
       const m = allMessages[i];
@@ -482,29 +482,29 @@ export const ChatScreen: React.FC = () => {
 
     if (otherReadTimes.length > 0) {
       const latestSeen = Math.max(...otherReadTimes);
-      return `ÄÃ£ xem ${formatMessageTime(latestSeen)}`;
+      return `Đã xem ${formatMessageTime(latestSeen)}`;
     }
-    return 'ÄÃ£ gá»­i';
+    return 'Đã gửi';
   };
 
-  // TiÃªu Ä‘á» phá»¥ trÃªn Header (Ä‘ang soáº¡n tin / online / hoáº¡t Ä‘á»™ng X phÃºt trÆ°á»›c / sá»‘ thÃ nh viÃªn online)
+  // Tiêu đề phụ trên Header (đang soạn tin / online / hoạt động X phút trước / số thành viên online)
   const headerTitle = isGroup
-    ? convMeta?.name || initialTitle || 'NhÃ³m chat'
-    : otherUser?.displayName || initialTitle || 'TrÃ² chuyá»‡n';
+    ? convMeta?.name || initialTitle || 'Nhóm chat'
+    : otherUser?.displayName || initialTitle || 'Trò chuyện';
 
   const headerSubtitle = useMemo(() => {
     if (typingUids.length > 0) {
       if (isGroup) {
-        const firstTyper = usersMap[typingUids[0]]?.displayName || 'Ai Ä‘Ã³';
+        const firstTyper = usersMap[typingUids[0]]?.displayName || 'Ai đó';
         return typingUids.length === 1
-          ? `${firstTyper} Ä‘ang soáº¡n tinâ€¦`
-          : `${typingUids.length} ngÆ°á»i Ä‘ang soáº¡n tinâ€¦`;
+          ? `${firstTyper} đang soạn tin…`
+          : `${typingUids.length} người đang soạn tin…`;
       }
-      return 'Ä‘ang soáº¡n tinâ€¦';
+      return 'đang soạn tin…';
     }
     if (isGroup) {
       const onlineCount = memberUids.filter((u) => usersMap[u]?.online).length;
-      return `${memberUids.length} thÃ nh viÃªn Â· ${onlineCount} Ä‘ang online`;
+      return `${memberUids.length} thành viên · ${onlineCount} đang online`;
     }
     return formatLastSeen(Boolean(otherUser?.online), otherUser?.lastSeen);
   }, [typingUids, isGroup, usersMap, memberUids, otherUser]);
@@ -531,7 +531,7 @@ export const ChatScreen: React.FC = () => {
   };
 
   const renderMessage = ({ item }: { item: ChatMessage }) => {
-    // Tin há»‡ thá»‘ng (vd: "A Ä‘Ã£ rá»i nhÃ³m")
+    // Tin hệ thống (vd: "A đã rời nhóm")
     if (item.type === 'system') {
       return (
         <View style={styles.systemRow}>
@@ -564,10 +564,10 @@ export const ChatScreen: React.FC = () => {
         )}
 
         <View style={[styles.msgCol, isMine ? styles.msgColMine : styles.msgColOther]}>
-          {/* Trong nhÃ³m: hiá»ƒn thá»‹ tÃªn ngÆ°á»i gá»­i phÃ­a trÃªn bong bÃ³ng */}
+          {/* Trong nhóm: hiển thị tên người gửi phía trên bong bóng */}
           {!isMine && isGroup && (
             <Text style={styles.senderName}>
-              {senderProfile?.displayName || 'ThÃ nh viÃªn'}
+              {senderProfile?.displayName || 'Thành viên'}
             </Text>
           )}
 
@@ -583,7 +583,7 @@ export const ChatScreen: React.FC = () => {
               item.recalled && styles.bubbleRecalled,
             ]}
           >
-            {/* Pháº§n trÃ­ch dáº«n Reply/Quote (Pháº§n C) */}
+            {/* Phần trích dẫn Reply/Quote (Phần C) */}
             {!item.recalled && item.replyTo && (
               <TouchableOpacity
                 style={[
@@ -610,9 +610,9 @@ export const ChatScreen: React.FC = () => {
               </TouchableOpacity>
             )}
 
-            {/* Ná»™i dung tin nháº¯n */}
+            {/* Nội dung tin nhắn */}
             {item.recalled ? (
-              <Text style={styles.recalledText}>Tin nháº¯n Ä‘Ã£ Ä‘Æ°á»£c thu há»“i</Text>
+              <Text style={styles.recalledText}>Tin nhắn đã được thu hồi</Text>
             ) : item.type === 'image' ? (
               <View>
                 <TouchableOpacity
@@ -629,12 +629,12 @@ export const ChatScreen: React.FC = () => {
                 {item.uploadStatus === 'uploading' && (
                   <View style={styles.uploadOverlay}>
                     <ActivityIndicator color="#FFFFFF" size="small" />
-                    <Text style={styles.uploadOverlayText}>Äang táº£i lÃªn...</Text>
+                    <Text style={styles.uploadOverlayText}>Đang tải lên...</Text>
                   </View>
                 )}
                 {item.uploadStatus === 'failed' && (
                   <View style={styles.uploadOverlay}>
-                    <Text style={styles.uploadOverlayText}>Táº£i áº£nh tháº¥t báº¡i</Text>
+                    <Text style={styles.uploadOverlayText}>Tải ảnh thất bại</Text>
                     <TouchableOpacity
                       style={styles.retryBtn}
                       onPress={() =>
@@ -642,7 +642,7 @@ export const ChatScreen: React.FC = () => {
                         uploadAndSendImage(item.id, item.localUri)
                       }
                     >
-                      <Text style={styles.retryBtnText}>Thá»­ láº¡i</Text>
+                      <Text style={styles.retryBtnText}>Thử lại</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -658,12 +658,12 @@ export const ChatScreen: React.FC = () => {
                 }}
               >
                 <Text style={[styles.msgText, isMine && styles.msgTextMine]}>
-                  ðŸ“ Vá»‹ trÃ­ Ä‘Ã£ chia sáº»
+                  📍 Vị trí đã chia sẻ
                 </Text>
                 <Text
                   style={[styles.locationSub, isMine && styles.locationSubMine]}
                 >
-                  {item.lat?.toFixed(5)}, {item.lng?.toFixed(5)} Â· Má»Ÿ báº£n Ä‘á»“
+                  {item.lat?.toFixed(5)}, {item.lng?.toFixed(5)} · Mở bản đồ
                 </Text>
               </TouchableOpacity>
             ) : (
@@ -683,10 +683,10 @@ export const ChatScreen: React.FC = () => {
             </Text>
           </Pressable>
 
-          {/* Cáº£m xÃºc dÆ°á»›i bong bÃ³ng */}
+          {/* Cảm xúc dưới bong bóng */}
           {!item.recalled && renderReactions(item.reactions)}
 
-          {/* Tráº¡ng thÃ¡i ÄÃ£ gá»­i / ÄÃ£ xem dÆ°á»›i tin cuá»‘i cÃ¹ng cá»§a mÃ¬nh */}
+          {/* Trạng thái Đã gửi / Đã xem dưới tin cuối cùng của mình */}
           {isMyLast && (
             <Text style={styles.seenText}>{getSeenLabel(item)}</Text>
           )}
@@ -697,13 +697,13 @@ export const ChatScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Thanh tiÃªu Ä‘á» */}
+      {/* Thanh tiêu đề */}
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.backBtn}
         >
-          <Text style={styles.backText}>â†</Text>
+          <Text style={styles.backText}>←</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -745,25 +745,25 @@ export const ChatScreen: React.FC = () => {
             }}
             style={styles.headerIconBtn}
           >
-            <Text style={styles.headerActionText}>TÃ¬m</Text>
+            <Text style={styles.headerActionText}>Tìm</Text>
           </TouchableOpacity>
           {isGroup && (
             <TouchableOpacity
               onPress={() => navigation.navigate('GroupInfo', { convId })}
               style={styles.headerIconBtn}
             >
-              <Text style={styles.headerActionText}>NhÃ³m</Text>
+              <Text style={styles.headerActionText}>Nhóm</Text>
             </TouchableOpacity>
           )}
         </View>
       </View>
 
-      {/* Thanh tÃ¬m kiáº¿m tin nháº¯n (Pháº§n C) */}
+      {/* Thanh tìm kiếm tin nhắn (Phần C) */}
       {searchOpen && (
         <View style={styles.searchBar}>
           <TextInput
             style={styles.searchInput}
-            placeholder="TÃ¬m ná»™i dung tin nháº¯n..."
+            placeholder="Tìm nội dung tin nhắn..."
             placeholderTextColor="#9CA3AF"
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -778,19 +778,19 @@ export const ChatScreen: React.FC = () => {
                     searchMatches[searchMatches.length - 1].id
                   );
                 } else {
-                  Alert.alert('KhÃ´ng tÃ¬m tháº¥y', 'KhÃ´ng cÃ³ tin nháº¯n khá»›p tá»« khÃ³a.');
+                  Alert.alert('Không tìm thấy', 'Không có tin nhắn khớp từ khóa.');
                 }
               }}
             >
               <Text style={styles.searchJumpText}>
-                {searchMatches.length} khá»›p
+                {searchMatches.length} khớp
               </Text>
             </TouchableOpacity>
           )}
         </View>
       )}
 
-      {/* Danh sÃ¡ch tin nháº¯n */}
+      {/* Danh sách tin nhắn */}
       <KeyboardAvoidingView
         style={styles.chatArea}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -820,20 +820,20 @@ export const ChatScreen: React.FC = () => {
                 {loadingOlder ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Text style={styles.loadMoreText}>Táº£i thÃªm tin nháº¯n cÅ© hÆ¡n</Text>
+                  <Text style={styles.loadMoreText}>Tải thêm tin nhắn cũ hơn</Text>
                 )}
               </TouchableOpacity>
             ) : undefined
           }
         />
 
-        {/* Thanh trÃ­ch dáº«n Reply (Pháº§n C) */}
+        {/* Thanh trích dẫn Reply (Phần C) */}
         {replyingTo && (
           <View style={styles.replyBar}>
             <View style={styles.replyBarAccent} />
             <View style={styles.replyBarBody}>
               <Text style={styles.replyBarTitle}>
-                Äang tráº£ lá»i {replyingTo.senderName}
+                Đang trả lời {replyingTo.senderName}
               </Text>
               <Text style={styles.replyBarPreview} numberOfLines={1}>
                 {replyingTo.text}
@@ -843,18 +843,18 @@ export const ChatScreen: React.FC = () => {
               onPress={() => setReplyingTo(null)}
               style={styles.replyCloseBtn}
             >
-              <Text style={styles.replyCloseText}>âœ•</Text>
+              <Text style={styles.replyCloseText}>✕</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        {/* Thanh nháº­p tin nháº¯n */}
+        {/* Thanh nhập tin nhắn */}
         <View style={styles.inputBar}>
           <TouchableOpacity
             style={styles.mediaBtn}
             onPress={handleOpenImagePicker}
           >
-            <Text style={styles.mediaBtnText}>ðŸ“·</Text>
+            <Text style={styles.mediaBtnText}>📷</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -865,13 +865,13 @@ export const ChatScreen: React.FC = () => {
             {sendingLocation ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Text style={styles.mediaBtnText}>ðŸ“</Text>
+              <Text style={styles.mediaBtnText}>📍</Text>
             )}
           </TouchableOpacity>
 
           <TextInput
             style={styles.textInput}
-            placeholder="Nháº­p tin nháº¯n..."
+            placeholder="Nhập tin nhắn..."
             placeholderTextColor="#9CA3AF"
             value={inputText}
             onChangeText={handleInputChange}
@@ -886,12 +886,12 @@ export const ChatScreen: React.FC = () => {
             onPress={handleSendText}
             disabled={!inputText.trim()}
           >
-            <Text style={styles.sendBtnText}>Gá»­i</Text>
+            <Text style={styles.sendBtnText}>Gửi</Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
 
-      {/* Menu nháº¥n giá»¯ tin nháº¯n: Cáº£m xÃºc + Tráº£ lá»i + Sao chÃ©p + Thu há»“i */}
+      {/* Menu nhấn giữ tin nhắn: Cảm xúc + Trả lời + Sao chép + Thu hồi */}
       <Modal
         visible={Boolean(selectedMsg)}
         transparent
@@ -929,7 +929,7 @@ export const ChatScreen: React.FC = () => {
                   style={styles.sheetItem}
                   onPress={() => handleStartReply(selectedMsg)}
                 >
-                  <Text style={styles.sheetItemText}>Tráº£ lá»i tin nháº¯n</Text>
+                  <Text style={styles.sheetItemText}>Trả lời tin nhắn</Text>
                 </TouchableOpacity>
               )}
 
@@ -938,7 +938,7 @@ export const ChatScreen: React.FC = () => {
                   style={styles.sheetItem}
                   onPress={() => handleCopy(selectedMsg)}
                 >
-                  <Text style={styles.sheetItemText}>Sao chÃ©p</Text>
+                  <Text style={styles.sheetItemText}>Sao chép</Text>
                 </TouchableOpacity>
               )}
 
@@ -948,7 +948,7 @@ export const ChatScreen: React.FC = () => {
                   onPress={() => handleRecall(selectedMsg)}
                 >
                   <Text style={[styles.sheetItemText, styles.sheetItemDanger]}>
-                    Thu há»“i tin nháº¯n
+                    Thu hồi tin nhắn
                   </Text>
                 </TouchableOpacity>
               )}
@@ -957,14 +957,14 @@ export const ChatScreen: React.FC = () => {
                 style={[styles.sheetItem, styles.sheetCancel]}
                 onPress={() => setSelectedMsg(null)}
               >
-                <Text style={styles.sheetCancelText}>ÄÃ³ng</Text>
+                <Text style={styles.sheetCancelText}>Đóng</Text>
               </TouchableOpacity>
             </View>
           )}
         </Pressable>
       </Modal>
 
-      {/* Xem áº£nh toÃ n mÃ n hÃ¬nh */}
+      {/* Xem ảnh toàn màn hình */}
       <Modal
         visible={Boolean(previewImageUrl)}
         transparent
@@ -976,7 +976,7 @@ export const ChatScreen: React.FC = () => {
             style={styles.fullscreenClose}
             onPress={() => setPreviewImageUrl(null)}
           >
-            <Text style={styles.fullscreenCloseText}>ÄÃ³ng</Text>
+            <Text style={styles.fullscreenCloseText}>Đóng</Text>
           </TouchableOpacity>
           {previewImageUrl && (
             <Image

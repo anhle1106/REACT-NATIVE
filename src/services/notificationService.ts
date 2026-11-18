@@ -15,7 +15,7 @@ import {
   NotificationType,
 } from '../labs/Lab6_ChatGroup/types';
 
-// LÆ°u convId Ä‘ang má»Ÿ Ä‘á»ƒ khÃ´ng táº¡o/báº¯n thÃ´ng bÃ¡o thá»«a khi user Ä‘ang á»Ÿ trong cuá»™c trÃ² chuyá»‡n Ä‘Ã³
+// Lưu convId đang mở để không tạo/bắn thông báo thừa khi user đang ở trong cuộc trò chuyện đó
 let activeConversationId: string | null = null;
 
 export const setActiveConversationId = (convId: string | null): void => {
@@ -27,7 +27,7 @@ export const getActiveConversationId = (): string | null => {
 };
 
 /**
- * Táº¡o kÃªnh thÃ´ng bÃ¡o Android & xin quyá»n thÃ´ng bÃ¡o cho @notifee/react-native
+ * Tạo kênh thông báo Android & xin quyền thông báo cho @notifee/react-native
  */
 let channelReady = false;
 export const ensureNotificationChannel = async (): Promise<string> => {
@@ -40,7 +40,7 @@ export const ensureNotificationChannel = async (): Promise<string> => {
   if (Platform.OS === 'android' && !channelReady) {
     await notifee.createChannel({
       id: channelId,
-      name: 'Tin nháº¯n & ThÃ´ng bÃ¡o',
+      name: 'Tin nhắn & Thông báo',
       importance: AndroidImportance.HIGH,
       sound: 'default',
     });
@@ -50,7 +50,7 @@ export const ensureNotificationChannel = async (): Promise<string> => {
 };
 
 /**
- * Hiá»‡n thÃ´ng bÃ¡o cá»¥c bá»™ báº±ng @notifee/react-native khi app cháº¡y ná»n
+ * Hiện thông báo cục bộ bằng @notifee/react-native khi app chạy nền
  */
 export const showLocalNotification = async (
   title: string,
@@ -75,7 +75,7 @@ export const showLocalNotification = async (
 };
 
 /**
- * Ghi 1 thÃ´ng bÃ¡o vÃ o notifications/{targetUid}/{id}
+ * Ghi 1 thông báo vào notifications/{targetUid}/{id}
  */
 export const pushNotification = async (
   targetUid: string,
@@ -102,7 +102,7 @@ export const pushNotification = async (
 };
 
 /**
- * Táº¡o Ä‘Æ°á»ng dáº«n & dá»¯ liá»‡u thÃ´ng bÃ¡o Ä‘á»ƒ gá»™p vÃ o multi-path update
+ * Tạo đường dẫn & dữ liệu thông báo để gộp vào multi-path update
  */
 export const buildNotificationEntry = (
   targetUid: string,
@@ -132,8 +132,8 @@ export const buildNotificationEntry = (
 };
 
 /**
- * Láº¯ng nghe danh sÃ¡ch thÃ´ng bÃ¡o tháº­t cá»§a user theo thá»i gian thá»±c
- * Tá»± Ä‘á»™ng kÃ­ch hoáº¡t thÃ´ng bÃ¡o cá»¥c bá»™ @notifee khi cÃ³ thÃ´ng bÃ¡o má»›i lÃºc app cháº¡y ná»n
+ * Lắng nghe danh sách thông báo thật của user theo thời gian thực
+ * Tự động kích hoạt thông báo cục bộ @notifee khi có thông báo mới lúc app chạy nền
  */
 export const listenNotifications = (
   uid: string,
@@ -178,10 +178,10 @@ export const listenNotifications = (
             if (isBackground) {
               const title =
                 item.type === 'group_add'
-                  ? 'NhÃ³m má»›i'
+                  ? 'Nhóm mới'
                   : item.type === 'reaction'
-                    ? 'Cáº£m xÃºc má»›i'
-                    : item.fromName || 'Tin nháº¯n má»›i';
+                    ? 'Cảm xúc mới'
+                    : item.fromName || 'Tin nhắn mới';
               showLocalNotification(title, item.text, item.convId);
             }
           }
@@ -200,7 +200,7 @@ export const listenNotifications = (
 };
 
 /**
- * ÄÃ¡nh dáº¥u 1 thÃ´ng bÃ¡o Ä‘Ã£ Ä‘á»c
+ * Đánh dấu 1 thông báo đã đọc
  */
 export const markNotificationRead = async (
   uid: string,
@@ -211,7 +211,7 @@ export const markNotificationRead = async (
 };
 
 /**
- * ÄÃ¡nh dáº¥u táº¥t cáº£ thÃ´ng bÃ¡o chÆ°a Ä‘á»c thÃ nh Ä‘Ã£ Ä‘á»c (multi-path update)
+ * Đánh dấu tất cả thông báo chưa đọc thành đã đọc (multi-path update)
  */
 export const markAllNotificationsRead = async (uid: string): Promise<void> => {
   const db = getDbInstance();

@@ -53,10 +53,10 @@ export const HomeScreen: React.FC = () => {
     const memberCount = Object.keys(item.members || {}).length;
     const isMyLastMsg = item.lastSenderId === currentUser?.uid;
     const previewText = item.lastMessage
-      ? isMyLastMsg && !item.lastMessage.startsWith('Tin nháº¯n Ä‘Ã£ Ä‘Æ°á»£c thu há»“i')
-        ? `Báº¡n: ${item.lastMessage}`
+      ? isMyLastMsg && !item.lastMessage.startsWith('Tin nhắn đã được thu hồi')
+        ? `Bạn: ${item.lastMessage}`
         : item.lastMessage
-      : 'Báº¯t Ä‘áº§u trÃ² chuyá»‡n';
+      : 'Bắt đầu trò chuyện';
 
     return (
       <TouchableOpacity
@@ -83,7 +83,7 @@ export const HomeScreen: React.FC = () => {
                 {item.name}
               </Text>
               {item.type === 'group' && (
-                <Text style={styles.groupTag}>NhÃ³m ({memberCount})</Text>
+                <Text style={styles.groupTag}>Nhóm ({memberCount})</Text>
               )}
             </View>
             <Text style={[styles.time, isUnread && styles.timeUnread]}>
@@ -114,19 +114,19 @@ export const HomeScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Tin nháº¯n</Text>
+        <Text style={styles.headerTitle}>Tin nhắn</Text>
         <TouchableOpacity
           style={styles.createGroupBtn}
           onPress={() => navigation.navigate('CreateGroup')}
         >
-          <Text style={styles.createGroupBtnText}>+ Táº¡o nhÃ³m</Text>
+          <Text style={styles.createGroupBtnText}>+ Tạo nhóm</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.searchWrap}>
         <TextInput
           style={styles.searchInput}
-          placeholder="TÃ¬m cuá»™c trÃ² chuyá»‡n..."
+          placeholder="Tìm cuộc trò chuyện..."
           placeholderTextColor="#9CA3AF"
           value={search}
           onChangeText={setSearch}
@@ -140,9 +140,9 @@ export const HomeScreen: React.FC = () => {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
-            <Text style={styles.emptyTitle}>ChÆ°a cÃ³ cuá»™c trÃ² chuyá»‡n nÃ o</Text>
+            <Text style={styles.emptyTitle}>Chưa có cuộc trò chuyện nào</Text>
             <Text style={styles.emptySub}>
-              Chá»n ngÆ°á»i liÃªn há»‡ á»Ÿ tab Danh báº¡ hoáº·c báº¥m "+ Táº¡o nhÃ³m" Ä‘á»ƒ báº¯t Ä‘áº§u.
+              Chọn người liên hệ ở tab Danh bạ hoặc bấm "+ Tạo nhóm" để bắt đầu.
             </Text>
           </View>
         }

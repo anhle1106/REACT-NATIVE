@@ -17,7 +17,7 @@
       "$convId": {
         ".read": "auth != null && root.child('conversations').child($convId).child('members').child(auth.uid).val() === true",
         "$msgId": {
-          ".write": "auth != null && root.child('conversations').child($convId).child('members').child(auth.uid).val() === true && !data.exists() && newData.child('senderId').val() === auth.uid",
+          ".write": "auth != null && (root.child('conversations').child($convId).child('members').child(auth.uid).val() === true || newData.parent().parent().parent().child('conversations').child($convId).child('members').child(auth.uid).val() === true) && !data.exists() && newData.child('senderId').val() === auth.uid",
           "recalled": {
             ".write": "auth != null && data.parent().child('senderId').val() === auth.uid && newData.val() === true"
           },
@@ -41,7 +41,7 @@
       "$convId": {
         ".read": "auth != null && root.child('conversations').child($convId).child('members').child(auth.uid).val() === true",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && root.child('conversations').child($convId).child('members').child(auth.uid).val() === true"
+          ".write": "auth != null && auth.uid === $uid && (root.child('conversations').child($convId).child('members').child(auth.uid).val() === true || newData.parent().parent().parent().child('conversations').child($convId).child('members').child(auth.uid).val() === true)"
         }
       }
     },

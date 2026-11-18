@@ -49,13 +49,13 @@ export const CreateGroupScreen: React.FC = () => {
   const handleCreate = async () => {
     if (!userProfile) return;
     if (!groupName.trim()) {
-      Alert.alert('Thiáº¿u tÃªn nhÃ³m', 'Vui lÃ²ng nháº­p tÃªn nhÃ³m.');
+      Alert.alert('Thiếu tên nhóm', 'Vui lòng nhập tên nhóm.');
       return;
     }
     if (selectedUsers.length < 2) {
       Alert.alert(
-        'ChÆ°a Ä‘á»§ thÃ nh viÃªn',
-        'NhÃ³m cáº§n tá»‘i thiá»ƒu 2 thÃ nh viÃªn ngoÃ i báº£n thÃ¢n.'
+        'Chưa đủ thành viên',
+        'Nhóm cần tối thiểu 2 thành viên ngoài bản thân.'
       );
       return;
     }
@@ -73,7 +73,7 @@ export const CreateGroupScreen: React.FC = () => {
         title: groupName.trim(),
       });
     } catch (err: any) {
-      Alert.alert('Lá»—i táº¡o nhÃ³m', err?.message || 'KhÃ´ng thá»ƒ táº¡o nhÃ³m.');
+      Alert.alert('Lỗi tạo nhóm', err?.message || 'Không thể tạo nhóm.');
     } finally {
       setCreating(false);
     }
@@ -83,9 +83,9 @@ export const CreateGroupScreen: React.FC = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>Há»§y</Text>
+          <Text style={styles.backText}>Hủy</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Táº¡o nhÃ³m má»›i</Text>
+        <Text style={styles.headerTitle}>Tạo nhóm mới</Text>
         <TouchableOpacity
           onPress={handleCreate}
           disabled={!canCreate}
@@ -95,17 +95,17 @@ export const CreateGroupScreen: React.FC = () => {
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
             <Text style={[styles.createText, !canCreate && styles.createTextDisabled]}>
-              Táº¡o
+              Tạo
             </Text>
           )}
         </TouchableOpacity>
       </View>
 
       <View style={styles.nameSection}>
-        <Text style={styles.label}>TÃªn nhÃ³m</Text>
+        <Text style={styles.label}>Tên nhóm</Text>
         <TextInput
           style={styles.input}
-          placeholder="Nháº­p tÃªn nhÃ³m..."
+          placeholder="Nhập tên nhóm..."
           placeholderTextColor="#9CA3AF"
           value={groupName}
           onChangeText={setGroupName}
@@ -115,7 +115,7 @@ export const CreateGroupScreen: React.FC = () => {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          Chá»n thÃ nh viÃªn (tá»‘i thiá»ƒu 2 ngÆ°á»i) â€” ÄÃ£ chá»n: {selectedUsers.length}
+          Chọn thành viên (tối thiểu 2 người) — Đã chọn: {selectedUsers.length}
         </Text>
       </View>
 
@@ -132,7 +132,7 @@ export const CreateGroupScreen: React.FC = () => {
               onPress={() => toggleSelect(item.uid)}
             >
               <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-                {checked && <Text style={styles.checkmark}>âœ“</Text>}
+                {checked && <Text style={styles.checkmark}>✓</Text>}
               </View>
               <Avatar
                 name={item.displayName}
@@ -154,7 +154,7 @@ export const CreateGroupScreen: React.FC = () => {
         }}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
-            <Text style={styles.emptyText}>ChÆ°a cÃ³ ngÆ°á»i dÃ¹ng khÃ¡c trong danh báº¡.</Text>
+            <Text style={styles.emptyText}>Chưa có người dùng khác trong danh bạ.</Text>
           </View>
         }
       />

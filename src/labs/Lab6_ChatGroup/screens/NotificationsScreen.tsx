@@ -55,7 +55,7 @@ export const NotificationsScreen: React.FC = () => {
       navigation.navigate('Chat', {
         convId: item.convId,
         type: 'group',
-        title: meta.name || 'NhÃ³m chat',
+        title: meta.name || 'Nhóm chat',
       });
       return;
     }
@@ -67,7 +67,7 @@ export const NotificationsScreen: React.FC = () => {
     navigation.navigate('Chat', {
       convId: item.convId,
       type: 'direct',
-      title: otherProfile?.displayName || item.fromName || 'TrÃ² chuyá»‡n',
+      title: otherProfile?.displayName || item.fromName || 'Trò chuyện',
       otherUser: otherProfile || undefined,
     });
   };
@@ -78,18 +78,18 @@ export const NotificationsScreen: React.FC = () => {
   };
 
   const getTypeLabel = (type: NotificationItem['type']): string => {
-    if (type === 'group_add') return 'NhÃ³m';
-    if (type === 'reaction') return 'Cáº£m xÃºc';
-    return 'Tin nháº¯n';
+    if (type === 'group_add') return 'Nhóm';
+    if (type === 'reaction') return 'Cảm xúc';
+    return 'Tin nhắn';
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>ThÃ´ng bÃ¡o</Text>
+        <Text style={styles.headerTitle}>Thông báo</Text>
         {unreadCount > 0 && (
           <TouchableOpacity onPress={handleMarkAll}>
-            <Text style={styles.markAllText}>ÄÃ¡nh dáº¥u táº¥t cáº£ Ä‘Ã£ Ä‘á»c</Text>
+            <Text style={styles.markAllText}>Đánh dấu tất cả đã đọc</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -123,9 +123,9 @@ export const NotificationsScreen: React.FC = () => {
         )}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
-            <Text style={styles.emptyTitle}>ChÆ°a cÃ³ thÃ´ng bÃ¡o</Text>
+            <Text style={styles.emptyTitle}>Chưa có thông báo</Text>
             <Text style={styles.emptySub}>
-              ThÃ´ng bÃ¡o tin nháº¯n má»›i, Ä‘Æ°á»£c thÃªm vÃ o nhÃ³m hoáº·c cáº£m xÃºc sáº½ hiá»ƒn thá»‹ táº¡i Ä‘Ã¢y.
+              Thông báo tin nhắn mới, được thêm vào nhóm hoặc cảm xúc sẽ hiển thị tại đây.
             </Text>
           </View>
         }

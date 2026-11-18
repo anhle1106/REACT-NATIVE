@@ -58,7 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               : {
                   uid: user.uid,
                   displayName:
-                    user.displayName || user.email?.split('@')[0] || 'NgÆ°á»i dÃ¹ng',
+                    user.displayName || user.email?.split('@')[0] || 'Người dùng',
                   email: user.email || '',
                   avatar: user.photoURL || '',
                   online: true,
@@ -74,7 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return unsubscribe;
     } catch (e) {
-      console.warn('Lá»—i khá»Ÿi táº¡o Firebase trong AuthProvider:', e);
+      console.warn('Lỗi khởi tạo Firebase trong AuthProvider:', e);
       setIsLoading(false);
     }
   };
@@ -90,7 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // Láº¯ng nghe Presence, Profile live, tá»•ng tin chÆ°a Ä‘á»c vÃ  sá»‘ thÃ´ng bÃ¡o chÆ°a Ä‘á»c
+  // Lắng nghe Presence, Profile live, tổng tin chưa đọc và số thông báo chưa đọc
   useEffect(() => {
     if (!currentUser) {
       setTotalUnreadCount(0);
@@ -163,7 +163,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTotalUnreadCount(0);
       setUnreadNotifCount(0);
     } catch (e) {
-      console.warn('Lá»—i Ä‘Äƒng xuáº¥t:', e);
+      console.warn('Lỗi đăng xuất:', e);
     }
   };
 

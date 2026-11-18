@@ -74,9 +74,9 @@ export const GroupInfoScreen: React.FC = () => {
     try {
       setSavingName(true);
       await renameGroup(convId, userProfile, nameInput.trim());
-      Alert.alert('ThÃ nh cÃ´ng', 'ÄÃ£ Ä‘á»•i tÃªn nhÃ³m.');
+      Alert.alert('Thành công', 'Đã đổi tên nhóm.');
     } catch (e: any) {
-      Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ Ä‘á»•i tÃªn nhÃ³m.');
+      Alert.alert('Lỗi', e?.message || 'Không thể đổi tên nhóm.');
     } finally {
       setSavingName(false);
     }
@@ -94,25 +94,25 @@ export const GroupInfoScreen: React.FC = () => {
       setSelectedToAdd({});
       setAddModalVisible(false);
     } catch (e: any) {
-      Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ thÃªm thÃ nh viÃªn.');
+      Alert.alert('Lỗi', e?.message || 'Không thể thêm thành viên.');
     }
   };
 
   const handleRemoveMember = (target: UserProfile) => {
     if (!userProfile) return;
     Alert.alert(
-      'XÃ³a thÃ nh viÃªn',
-      `XÃ³a ${target.displayName} khá»i nhÃ³m?`,
+      'Xóa thành viên',
+      `Xóa ${target.displayName} khỏi nhóm?`,
       [
-        { text: 'Há»§y', style: 'cancel' },
+        { text: 'Hủy', style: 'cancel' },
         {
-          text: 'XÃ³a',
+          text: 'Xóa',
           style: 'destructive',
           onPress: async () => {
             try {
               await removeMemberFromGroup(convId, userProfile, target);
             } catch (e: any) {
-              Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ xÃ³a thÃ nh viÃªn.');
+              Alert.alert('Lỗi', e?.message || 'Không thể xóa thành viên.');
             }
           },
         },
@@ -122,17 +122,17 @@ export const GroupInfoScreen: React.FC = () => {
 
   const handleLeaveGroup = () => {
     if (!userProfile) return;
-    Alert.alert('Rá»i nhÃ³m', 'Báº¡n cÃ³ cháº¯c cháº¯n muá»‘n rá»i khá»i nhÃ³m nÃ y?', [
-      { text: 'Há»§y', style: 'cancel' },
+    Alert.alert('Rời nhóm', 'Bạn có chắc chắn muốn rời khỏi nhóm này?', [
+      { text: 'Hủy', style: 'cancel' },
       {
-        text: 'Rá»i nhÃ³m',
+        text: 'Rời nhóm',
         style: 'destructive',
         onPress: async () => {
           try {
             await leaveGroup(convId, userProfile);
             navigation.popToTop();
           } catch (e: any) {
-            Alert.alert('Lá»—i', e?.message || 'KhÃ´ng thá»ƒ rá»i nhÃ³m.');
+            Alert.alert('Lỗi', e?.message || 'Không thể rời nhóm.');
           }
         },
       },
@@ -143,20 +143,20 @@ export const GroupInfoScreen: React.FC = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>â† Quay láº¡i</Text>
+          <Text style={styles.backText}>← Quay lại</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>ThÃ´ng tin nhÃ³m</Text>
+        <Text style={styles.headerTitle}>Thông tin nhóm</Text>
         <View style={{ width: 70 }} />
       </View>
 
       <View style={styles.renameBlock}>
-        <Text style={styles.label}>TÃªn nhÃ³m</Text>
+        <Text style={styles.label}>Tên nhóm</Text>
         <View style={styles.renameRow}>
           <TextInput
             style={styles.input}
             value={nameInput}
             onChangeText={setNameInput}
-            placeholder="TÃªn nhÃ³m"
+            placeholder="Tên nhóm"
             placeholderTextColor="#9CA3AF"
           />
           <TouchableOpacity
@@ -164,17 +164,17 @@ export const GroupInfoScreen: React.FC = () => {
             onPress={handleRename}
             disabled={savingName}
           >
-            <Text style={styles.saveBtnText}>LÆ°u</Text>
+            <Text style={styles.saveBtnText}>Lưu</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          ThÃ nh viÃªn ({memberProfiles.length})
+          Thành viên ({memberProfiles.length})
         </Text>
         <TouchableOpacity onPress={() => setAddModalVisible(true)}>
-          <Text style={styles.addLink}>+ ThÃªm thÃ nh viÃªn</Text>
+          <Text style={styles.addLink}>+ Thêm thành viên</Text>
         </TouchableOpacity>
       </View>
 
@@ -197,8 +197,8 @@ export const GroupInfoScreen: React.FC = () => {
               <View style={styles.memberInfo}>
                 <Text style={styles.memberName}>
                   {item.displayName}
-                  {isMe ? ' (Báº¡n)' : ''}
-                  {isCreator ? ' Â· TrÆ°á»Ÿng nhÃ³m' : ''}
+                  {isMe ? ' (Bạn)' : ''}
+                  {isCreator ? ' · Trưởng nhóm' : ''}
                 </Text>
                 <Text style={styles.memberStatus}>
                   {formatLastSeen(item.online, item.lastSeen)}
@@ -209,7 +209,7 @@ export const GroupInfoScreen: React.FC = () => {
                   onPress={() => handleRemoveMember(item)}
                   style={styles.removeBtn}
                 >
-                  <Text style={styles.removeText}>XÃ³a</Text>
+                  <Text style={styles.removeText}>Xóa</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -221,7 +221,7 @@ export const GroupInfoScreen: React.FC = () => {
               style={styles.leaveBtn}
               onPress={handleLeaveGroup}
             >
-              <Text style={styles.leaveBtnText}>Rá»i khá»i nhÃ³m</Text>
+              <Text style={styles.leaveBtnText}>Rời khỏi nhóm</Text>
             </TouchableOpacity>
           </View>
         }
@@ -235,9 +235,9 @@ export const GroupInfoScreen: React.FC = () => {
         <SafeAreaView style={styles.container}>
           <View style={styles.header}>
             <TouchableOpacity onPress={() => setAddModalVisible(false)}>
-              <Text style={styles.backText}>Há»§y</Text>
+              <Text style={styles.backText}>Hủy</Text>
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>ThÃªm thÃ nh viÃªn</Text>
+            <Text style={styles.headerTitle}>Thêm thành viên</Text>
             <TouchableOpacity onPress={handleAddMembers}>
               <Text style={styles.addLink}>Xong</Text>
             </TouchableOpacity>
@@ -259,7 +259,7 @@ export const GroupInfoScreen: React.FC = () => {
                   }
                 >
                   <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-                    {checked && <Text style={styles.checkmark}>âœ“</Text>}
+                    {checked && <Text style={styles.checkmark}>✓</Text>}
                   </View>
                   <Avatar name={item.displayName} uri={item.avatar} size={38} />
                   <View style={styles.memberInfo}>
@@ -272,7 +272,7 @@ export const GroupInfoScreen: React.FC = () => {
             ListEmptyComponent={
               <View style={styles.emptyWrap}>
                 <Text style={styles.emptyText}>
-                  Táº¥t cáº£ ngÆ°á»i dÃ¹ng trong danh báº¡ Ä‘Ã£ á»Ÿ trong nhÃ³m.
+                  Tất cả người dùng trong danh bạ đã ở trong nhóm.
                 </Text>
               </View>
             }
