@@ -1,97 +1,57 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Ứng dụng Thực hành React Native
 
-# Getting Started
+Dự án tổng hợp các bài thực hành lập trình di động. Khi mở ứng dụng, chọn bài cần xem ngay tại màn hình danh sách chính.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Danh sách các bài thực hành
 
-## Step 1: Start Metro
+- **Lab 1:** Trang chủ Quản lý Sinh viên (`src/labs/Lab1_StudentHome`)
+- **Lab 2:** Dự báo Thời tiết (`src/labs/Lab2_Weather`)
+- **Lab 3:** Giao diện Chat 3 màn hình (`src/labs/Lab3_Chat`)
+- **Đề 3:** Quản lý Kế hoạch Cá nhân (`src/labs/De3_QuanLyKeHoachCaNhan`)
+- **Lab 5:** Chat 1-1 Realtime với Firebase (`src/labs/Lab5_ChatRealtime`)
+- **Lab 6:** Chat nhóm, gửi ảnh, trạng thái đã xem và thông báo (`src/labs/Lab6_ChatGroup`)
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## 1. Cài đặt và chạy ứng dụng
 
-```sh
-# Using npm
+Yêu cầu: Node.js >= 22, Android Studio (Android) hoặc Xcode (iOS).
+
+```bash
+# Cài đặt thư viện
+npm install
+
+# Khởi chạy Metro
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+Mở thêm một cửa sổ terminal khác để chạy ứng dụng:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+```bash
+# Chạy trên Android
+npx react-native run-android --active-arch-only
 
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+# Chạy trên iOS (chạy pod install ở thư mục ios trước lần đầu)
+npx react-native run-ios
 ```
 
-### iOS
+---
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## 2. Cấu hình Firebase (cho Lab 5 và Lab 6)
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+1. Mở [Firebase Console](https://console.firebase.google.com/) và tạo (hoặc chọn) dự án của bạn.
+2. Vào **Authentication → Sign-in method**, bật **Email/Password**.
+3. Vào **Realtime Database**, tạo cơ sở dữ liệu và sao chép thông tin cấu hình dự án vào file `src/services/firebaseConfig.ts`.
+4. Vào tab **Rules** của Realtime Database, sao chép toàn bộ nội dung file `database.rules.json` (ở thư mục gốc dự án) dán vào và bấm **Publish**.
 
-```sh
-bundle install
-```
+---
 
-Then, and every time you update your native dependencies, run:
+## 3. Cấu hình Cloudinary để gửi ảnh (cho Lab 6)
 
-```sh
-bundle exec pod install
-```
+Ứng dụng tải ảnh bằng chế độ **Unsigned** nên **không cần và không lưu API Secret**.
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+1. Đăng nhập [Cloudinary](https://cloudinary.com/console) và lấy **Cloud Name** trên trang chủ.
+2. Vào **Settings → Upload → Upload presets → Add upload preset**:
+   - Đặt **Signing Mode** là **Unsigned**.
+   - Đặt tên cho preset (ví dụ: `chat_unsigned`) rồi bấm **Save**.
+3. Mở ứng dụng → vào **Lab 6** → chọn tab **Cá nhân** → nhập **Cloud Name** và **Unsigned Upload Preset** vừa tạo rồi bấm **Lưu cấu hình Cloudinary** *(hoặc điền sẵn trong `src/services/uploadService.ts`)*.

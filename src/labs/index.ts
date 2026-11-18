@@ -4,6 +4,7 @@ import { WeatherScreen } from './Lab2_Weather';
 import { ChatApp } from './Lab3_Chat';
 import { PlannerApp } from './De3_QuanLyKeHoachCaNhan';
 import { ChatRealtimeApp } from './Lab5_ChatRealtime';
+import { ChatGroupApp } from './Lab6_ChatGroup';
 
 export interface LabDefinition {
   id: string;
@@ -14,6 +15,13 @@ export interface LabDefinition {
 }
 
 export const LABS: LabDefinition[] = [
+  {
+    id: 'lab6_chat_group',
+    code: 'Lab 6',
+    title: 'Chat Nhóm, Gửi Ảnh, Đã Xem & Thông Báo',
+    description: 'Chat 1-1 & nhóm, gửi ảnh Cloudinary, đang soạn tin, đã xem, thu hồi, cảm xúc, thông báo realtime',
+    component: ChatGroupApp,
+  },
   {
     id: 'lab5_chat_realtime',
     code: 'Lab 5',
@@ -51,4 +59,4 @@ export const LABS: LabDefinition[] = [
   },
 ];
 
-export { Lab1Screen, WeatherScreen, ChatApp, PlannerApp, ChatRealtimeApp };
+export { Lab1Screen, WeatherScreen, ChatApp, PlannerApp, ChatRealtimeApp, ChatGroupApp };
