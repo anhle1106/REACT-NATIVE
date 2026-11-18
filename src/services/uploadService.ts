@@ -13,8 +13,8 @@ const CLOUDINARY_CONFIG_KEY = '@lab6_cloudinary_config';
 
 // Cáº¥u hÃ¬nh máº·c Ä‘á»‹nh â€” chá»‰ dÃ¹ng Unsigned Upload Preset (tuyá»‡t Ä‘á»‘i KHÃ”NG lÆ°u API Secret)
 export const DEFAULT_CLOUDINARY_CONFIG: CloudinaryConfig = {
-  cloudName: 'YOUR_CLOUD_NAME',
-  uploadPreset: 'YOUR_UNSIGNED_PRESET',
+  cloudName: 'ttpxj0hb',
+  uploadPreset: 'lab6_unsigned',
 };
 
 export const getCloudinaryConfig = async (): Promise<CloudinaryConfig> => {

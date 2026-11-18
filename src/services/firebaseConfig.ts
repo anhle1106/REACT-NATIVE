@@ -21,13 +21,13 @@ export interface FirebaseConfigType {
  *    -> Tab Rules: Đổi luật theo file firebase-database-rules.json.
  */
 export const DEFAULT_FIREBASE_CONFIG: FirebaseConfigType = {
-  apiKey: "AIzaSyDummyKey_ReplaceWithYourFirebaseApiKey",
-  authDomain: "lab5-chat-realtime.firebaseapp.com",
-  databaseURL: "https://lab5-chat-realtime-default-rtdb.firebaseio.com",
-  projectId: "lab5-chat-realtime",
-  storageBucket: "lab5-chat-realtime.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abcdef1234567890",
+  apiKey: 'AIzaSyDbTHgm0WaLRMAlgsqcSKmxzQpaW2dBFbc',
+  authDomain: 'anhlv-upload.firebaseapp.com',
+  databaseURL: 'https://anhlv-upload-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'anhlv-upload',
+  storageBucket: 'anhlv-upload.appspot.com',
+  messagingSenderId: '862956078304',
+  appId: '1:862956078304:web:0d066ad3492a4a30b63c85',
 };
 
 const STORAGE_KEY_FIREBASE_CONFIG = '@lab5_firebase_custom_config';
